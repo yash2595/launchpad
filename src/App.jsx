@@ -1,28 +1,40 @@
-import { useEffect } from 'react';
-import { useDispatch } from 'react-redux';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { supabase } from './services/supabaseClient';
-import { setAuthSession, setAuthLoading } from './store/authSlice';
-import { PrivateRoute, PublicRoute } from './components/Layout/PrivateRoute';
-import LoginPage from './pages/LoginPage';
-import SignupPage from './pages/SignupPage';
-import VerifyPage from './pages/VerifyPage';
-import DashboardPage from './pages/DashboardPage';
-import InternshipsPage from './pages/InternshipsPage';
-import LearningPage from './pages/LearningPage';
-import NotFoundPage from './pages/NotFoundPage';
-import Toast from './components/UI/Toast';
-import InternshipModal from './components/Internships/InternshipModal';
+import { useEffect } from "react";
+import { useDispatch } from "react-redux";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+
+import { supabase } from "./services/supabaseClient";
+import { setAuthSession, setAuthLoading } from "./store/authSlice";
+
+import { PrivateRoute, PublicRoute } from "./components/Layout/PrivateRoute";
+
+import LoginPage from "./pages/LoginPage";
+import SignupPage from "./pages/SignupPage";
+import VerifyPage from "./pages/VerifyPage";
+import DashboardPage from "./pages/DashboardPage";
+import InternshipsPage from "./pages/InternshipsPage";
+import LearningPage from "./pages/LearningPage";
+import NotFoundPage from "./pages/NotFoundPage";
+
+import Toast from "./components/UI/Toast";
+import InternshipModal from "./components/Internships/InternshipModal";
+
+// =======================
+// AI Assistant
+// =======================
+import AIWidget from "./components/AIAssistant/AIWidget";
 
 export default function App() {
   const dispatch = useDispatch();
 
   useEffect(() => {
-    // Check current session on application mount
     const initializeAuth = async () => {
       dispatch(setAuthLoading(true));
+
       try {
-        const { data: { session } } = await supabase.auth.getSession();
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+
         dispatch(setAuthSession(session));
       } catch (error) {
         dispatch(setAuthLoading(false));
@@ -31,12 +43,11 @@ export default function App() {
 
     initializeAuth();
 
-    // Listen for auth state changes (login, logout, token refreshes)
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (_event, session) => {
-        dispatch(setAuthSession(session));
-      }
-    );
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      dispatch(setAuthSession(session));
+    });
 
     return () => {
       subscription.unsubscribe();
@@ -46,30 +57,37 @@ export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* Redirect root path to dashboard */}
+        {/* Redirect Root */}
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
 
-        {/* Public-only authentication routes */}
+        {/* Public Routes */}
         <Route element={<PublicRoute />}>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/signup" element={<SignupPage />} />
           <Route path="/verify" element={<VerifyPage />} />
         </Route>
 
-        {/* Protected workspace routes */}
+        {/* Protected Routes */}
         <Route element={<PrivateRoute />}>
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/internships" element={<InternshipsPage />} />
           <Route path="/learning" element={<LearningPage />} />
         </Route>
 
-        {/* Fallback route */}
+        {/* 404 */}
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
 
-      {/* Global Overlays */}
+      {/* =======================
+          Global Components
+      ======================== */}
+
       <Toast />
+
       <InternshipModal />
+
+      {/* AI Assistant */}
+      <AIWidget />
     </BrowserRouter>
   );
 }
