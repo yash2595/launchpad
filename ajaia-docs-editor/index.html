@@ -12,6 +12,8 @@
 </head>
 <body>
 <div class="grain" aria-hidden="true"></div>
+<div id="scroll-progress" aria-hidden="true"></div>
+<div id="cursor-glow" aria-hidden="true"></div>
 <header class="topbar">
   <div class="brand" id="brand-home" title="Back to documents">
     <span class="brand-mark">A</span>
@@ -39,9 +41,9 @@
         <input id="file-input" type="file" accept=".txt,.md,.markdown,text/plain,text/markdown" hidden>
       </div>
       <div class="hero-proof">
-        <div><b>10 / 10</b><small>automated tests passing</small></div>
-        <div><b>3 roles</b><small>owner · can edit · can view</small></div>
-        <div><b>0 deps</b><small>vanilla JS, no build step</small></div>
+        <div><b><span data-count="10">0</span> / 10</b><small>automated tests passing</small></div>
+        <div><b><span data-count="3">0</span> roles</b><small>owner · can edit · can view</small></div>
+        <div><b><span data-count="0">0</span> deps</b><small>vanilla JS, no build step</small></div>
       </div>
       <p class="hero-hint">Reviewing in 2 minutes? Open <b>Welcome to Ajaia Docs</b>, share it, then switch “Acting as” top-right and watch it appear — read-only — on the other side.</p>
     </div>
@@ -54,24 +56,45 @@
           <p>This is a lightweight collaborative editor. <mark>Everything you see here works</mark> — type, format, refresh, and it is still here.</p>
           <p class="mock-line w90"></p><p class="mock-line w70"></p>
           <ul><li>Autosave as you type</li><li>Uploads become editable</li><li>Sharing you can verify</li></ul>
-          <p class="mock-caret">Sharing has two roles: can edit, can view<span class="caret"></span></p>
+          <p class="mock-caret"><span id="typed-line"></span><span class="caret"></span></p>
         </div>
       </div>
+      <div class="mini-doc md1"><b>Team roadmap</b><span></span><span class="short"></span><small>Shared · can edit</small></div>
+      <div class="mini-doc md2"><b>Product notes</b><span></span><span class="short"></span><small>View-only 🔒</small></div>
       <div class="chip chip-share"><span class="chip-ava teal">AR</span><div><b>Aanya can edit</b><small>Welcome to Ajaia Docs</small></div><span class="chip-tag">edit</span></div>
       <div class="chip chip-view"><span class="chip-ava amber">KT</span><div><b>Kabir can view</b><small>Product notes — read-only</small></div><span class="chip-tag view">view</span></div>
       <div class="chip chip-lock">🔒 Permission checked in the store, not the UI</div>
     </div>
   </section>
 
-  <section class="bento reveal d1">
-    <article class="b-card b-wide"><span class="b-num">01</span><h3>Write without friction</h3><p>Headings, lists, bold / italic / underline, clear formatting, word count and Markdown export. Autosave keeps pace with your typing — the “Saved ✓” is earned, not decorative.</p><div class="b-tags"><span>Rich text</span><span>Autosave</span><span>Export .md</span></div></article>
-    <article class="b-card"><span class="b-num">02</span><h3>Upload becomes editable</h3><p>A .txt or .md file turns into a real document with formatting converted — never raw text pasted in. Unsupported, empty or oversize files get a clear, honest error.</p></article>
-    <article class="b-card b-dark"><span class="b-num">03</span><h3>Sharing you can verify</h3><p>Owner, can-edit and can-view, with owned vs shared kept visibly apart. Switch users and prove read-only enforcement yourself. Document HTML is sanitised on every write.</p></article>
+  <div class="marquee" aria-hidden="true"><div class="marquee-track">
+    <span>Write</span><i>✦</i><span>Share safely</span><i>✦</i><span>Autosave</span><i>✦</i><span>Upload .md</span><i>✦</i><span>Can edit</span><i>✦</i><span>Can view</span><i>✦</i><span>Sanitised HTML</span><i>✦</i><span>Export Markdown</span><i>✦</i>
+    <span>Write</span><i>✦</i><span>Share safely</span><i>✦</i><span>Autosave</span><i>✦</i><span>Upload .md</span><i>✦</i><span>Can edit</span><i>✦</i><span>Can view</span><i>✦</i><span>Sanitised HTML</span><i>✦</i><span>Export Markdown</span><i>✦</i>
+  </div></div>
+
+  <section class="bento">
+    <article class="b-card b-wide scroll-reveal"><span class="b-num">01</span><h3>Write without friction</h3><p>Headings, lists, bold / italic / underline, clear formatting, word count and Markdown export. Autosave keeps pace with your typing — the “Saved ✓” is earned, not decorative.</p><div class="demo-box"><div class="demo-tools">
+        <button type="button" data-demo-fmt="bold" title="Try bold"><b>B</b></button>
+        <button type="button" data-demo-fmt="italic" title="Try italic"><i>I</i></button>
+        <button type="button" data-demo-fmt="underline" title="Try underline"><u>U</u></button>
+        <button type="button" data-demo-fmt="highlight" title="Try highlight">Highlight</button></div>
+        <p id="demo-sample" class="demo-sample">Try it — this line formats live, like the editor.</p></div>
+      <div class="b-tags"><span>Rich text</span><span>Autosave</span><span>Export .md</span></div></article>
+    <article class="b-card scroll-reveal"><span class="b-num">02</span><h3>Upload becomes editable</h3><p>A .txt or .md file turns into a real document with formatting converted — never raw text pasted in. Unsupported, empty or oversize files get a clear, honest error.</p>
+      <div class="demo-box"><div id="demo-convert-out" class="demo-convert-out"><code># Roadmap<br>**Ship** the sharing model first.</code></div>
+      <button type="button" id="demo-convert" class="demo-btn">Convert to document →</button></div></article>
+    <article class="b-card b-dark scroll-reveal"><span class="b-num">03</span><h3>Sharing you can verify</h3><p>Owner, can-edit and can-view, with owned vs shared kept visibly apart. Switch users and prove read-only enforcement yourself. Document HTML is sanitised on every write.</p>
+      <div class="demo-box demo-dark"><div class="demo-roles">
+        <button type="button" data-demo-role="owner" class="active">Owner</button>
+        <button type="button" data-demo-role="edit">Can edit</button>
+        <button type="button" data-demo-role="view">Can view</button></div>
+        <div id="demo-role-doc" class="demo-role-doc" data-role="owner"><p class="demo-role-text">Product notes — type here, it saves itself…</p></div>
+        <p id="demo-role-note" class="demo-role-note">Owner — full control, can share and delete.</p></div></article>
   </section>
 
   <p id="upload-error" class="error-banner" role="alert" hidden></p>
 
-  <section class="workspace">
+  <section class="workspace scroll-reveal">
     <div class="ws-head">
       <div><p class="ws-eyebrow">Your workspace</p><h2>Pick up where you left off</h2></div>
       <div class="search-row">
@@ -87,7 +110,7 @@
     <p id="shared-empty" class="empty-note" hidden>Nothing shared with this user yet. Share a document, then switch user (top-right) to see it here.</p>
   </section>
 
-  <footer class="home-footer">
+  <footer class="home-footer scroll-reveal">
     <span class="brand-mark sm">A</span>
     <p>Seeded reviewers — <b>yash@ajaia.demo</b> · <b>aanya@ajaia.demo</b> · <b>kabir@ajaia.demo</b>. No passwords; switch with “Acting as” above and test the sharing model from every side.</p>
   </footer>
@@ -139,6 +162,6 @@
   </div>
 </div>
 <div id="toast" class="toast" role="status" hidden></div>
-<script src="markdown.js"></script><script src="store.js"></script><script src="app.js"></script>
+<script src="markdown.js"></script><script src="store.js"></script><script src="app.js"></script><script src="polish.js"></script>
 </body>
 </html>
